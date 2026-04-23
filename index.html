@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cardtype Studio</title>
+    <meta
+      name="description"
+      content="cardtype editor + schema testbench，围绕定义、验证、归一化与渲染的一体化工具。"
+    />
+    <link rel="stylesheet" href="./site.css?v=20260422f" />
+    <link rel="stylesheet" href="./llm-card-demo.css?v=20260422f" />
+  </head>
+  <body class="theme-home tool-studio">
+    <a class="skip-link" href="#main">跳至主要内容</a>
+    <div class="page-shell">
+      <header class="topbar reveal-up tool-topbar">
+        <div class="brand tool-brand">
+          <span class="brand-mark">CT</span>
+          <span class="brand-copy">
+            <strong>Cardtype Studio</strong>
+            <span>内部工具态</span>
+          </span>
+        </div>
+
+        <section class="app-mode-shell tool-mode-shell">
+          <div class="mode-tabs" role="tablist" aria-label="页面模式切换">
+            <button id="creationTab" class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-app-mode="creation">
+              创作
+            </button>
+            <button id="validationTab" class="mode-tab" type="button" role="tab" aria-selected="false" data-app-mode="validation">
+              验证
+            </button>
+          </div>
+          <p id="modeCaption" class="mode-caption">当前模式：编辑当前 cardtype 工作副本。</p>
+        </section>
+      </header>
+
+      <main id="main" class="page-body">
+        <section class="tool-env-strip reveal-up delay-1">
+          <div id="configStatus" class="status-chip-row"></div>
+          <ul id="metaList" class="meta-list"></ul>
+        </section>
+
+        <section id="creationView" class="workspace-view reveal-up delay-2">
+          <div class="workspace-grid creation-workbench">
+            <aside class="type-list-panel creation-sidebar">
+              <div class="panel-head compact">
+                <p class="section-kicker">类型</p>
+                <h2 class="section-title">当前对象</h2>
+              </div>
+              <div id="editorTypeList" class="type-list"></div>
+              <div class="panel-actions compact-actions">
+                <button id="exportButton" class="btn secondary" type="button">导出定义</button>
+              </div>
+            </aside>
+
+            <article class="editor-main creation-main">
+              <div class="editor-main-head">
+                <div class="panel-head compact">
+                  <p class="section-kicker">Editor</p>
+                  <h2 class="section-title">定义当前 cardtype</h2>
+                </div>
+                <p class="section-caption">先定 schema，再补 prompt 和渲染规则。</p>
+              </div>
+
+              <section class="editor-block editor-block-compact">
+                <div class="panel-head compact">
+                  <p class="section-kicker">基本信息</p>
+                  <h3 class="section-title">类型信息</h3>
+                </div>
+                <div id="typeMetaEditor" class="editor-grid"></div>
+              </section>
+
+              <section class="editor-block editor-block-compact">
+                <div class="panel-head compact">
+                  <p class="section-kicker">模板</p>
+                  <h3 class="section-title">Template</h3>
+                </div>
+                <div id="templateListPanel" class="template-list-panel"></div>
+              </section>
+
+              <section class="editor-block editor-block-strong">
+                <div class="editor-block-head">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">Schema</p>
+                    <h3 class="section-title">字段定义</h3>
+                  </div>
+                  <button id="addFieldButton" class="btn ghost" type="button">新增字段</button>
+                </div>
+                <div id="schemaEditor" class="schema-editor"></div>
+              </section>
+
+              <div class="editor-secondary-stack">
+                <section class="editor-block editor-block-compact">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">类型约束</p>
+                    <h3 class="section-title">Type prompt</h3>
+                  </div>
+                  <div id="typePromptEditor" class="editor-stack"></div>
+                </section>
+
+                <section class="editor-block editor-block-compact">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">方案约束</p>
+                    <h3 class="section-title">Template prompt</h3>
+                  </div>
+                  <div id="templatePromptEditor" class="editor-stack"></div>
+                </section>
+
+                <details class="editor-advanced">
+                  <summary class="editor-advanced-summary">高级设置</summary>
+                  <div class="editor-advanced-body">
+                    <section class="editor-block editor-block-compact editor-block-muted">
+                      <div class="panel-head compact">
+                        <p class="section-kicker">共享规则</p>
+                        <h3 class="section-title">Shared prompt</h3>
+                      </div>
+                      <div id="sharedPromptEditor" class="editor-stack"></div>
+                    </section>
+
+                    <section class="editor-block editor-block-compact editor-block-muted">
+                      <div class="panel-head compact">
+                        <p class="section-kicker">渲染</p>
+                        <h3 class="section-title">Renderer</h3>
+                      </div>
+                      <div id="renderEditor" class="editor-stack"></div>
+                    </section>
+                  </div>
+                </details>
+              </div>
+            </article>
+          </div>
+
+          <details class="creation-preview-drawer">
+            <summary class="creation-preview-summary">查看工作副本 JSON</summary>
+            <div class="creation-preview-panel">
+              <div class="panel-head compact">
+                <p class="section-kicker">工作副本</p>
+                <h2 class="section-title">导出预览</h2>
+              </div>
+              <div id="editorSummaryChips" class="status-chip-row"></div>
+              <pre id="workingCopyOutput" class="cardtype-code">等待加载 registry…</pre>
+            </div>
+          </details>
+        </section>
+
+        <section id="validationView" class="workspace-view reveal-up delay-2" hidden>
+          <div class="validation-topbar tool-panel">
+            <div class="panel-head compact">
+              <p class="section-kicker">Testbench</p>
+              <h2 class="section-title">运行验证</h2>
+            </div>
+
+            <div id="exampleRow" class="example-row"></div>
+
+            <div class="validation-topbar-grid">
+              <label class="field-label validation-input-field" for="promptInput">
+                输入文本
+                <textarea id="promptInput" class="prompt-input" placeholder="输入要测试的文本。"></textarea>
+              </label>
+
+              <div class="validation-control-panel">
+                <div class="control-stack validation-controls">
+                  <label class="select-label" for="cardTypeSelect">
+                    验证类型
+                    <select id="cardTypeSelect" class="select-input"></select>
+                  </label>
+
+                  <label class="select-label" for="templateTypeSelect">
+                    方案类型
+                    <select id="templateTypeSelect" class="select-input"></select>
+                  </label>
+
+                  <label class="select-label" for="simulateMode">
+                    异常演示
+                    <select id="simulateMode" class="select-input">
+                      <option value="none">关闭异常演示</option>
+                      <option value="missing_fields">字段缺失</option>
+                      <option value="too_long">文本超长</option>
+                      <option value="invalid_type">非法类型</option>
+                    </select>
+                  </label>
+
+                  <button id="generateButton" class="btn primary" type="button">开始验证</button>
+                </div>
+
+                <div class="tool-note-row">
+                  <strong>运行范围</strong>
+                  <p id="validationScope" class="section-caption">请求会把当前编辑态一并发送给后端，但不会写回磁盘 registry。</p>
+                </div>
+                <div id="errorBox" class="message-box" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="validation-result-shell">
+            <section class="live-panel tool-panel validation-result-panel">
+              <div class="panel-head compact">
+                <p class="section-kicker">结果</p>
+                <h2 class="section-title">结构化输出</h2>
+              </div>
+
+              <div class="live-status-row status-bar-row">
+                <div id="renderMode" class="render-badge is-normal">等待验证</div>
+                <div id="streamHint" class="stream-hint">还未开始流式验证</div>
+              </div>
+
+              <div id="previewCard" class="preview-stage">点击按钮后，这里会出现结构化卡片。</div>
+            </section>
+
+            <section class="validation-summary reveal-up delay-3">
+              <div class="panel-head compact">
+                <p class="section-kicker">结构化校验</p>
+                <h2 class="section-title">当前状态</h2>
+              </div>
+              <div id="validationChips" class="validation-chip-row"></div>
+              <ul id="validationList" class="validation-list"></ul>
+            </section>
+          </div>
+
+          <details id="techPanel" class="tech-panel reveal-up delay-3">
+            <summary class="tech-summary">
+              <span>查看运行日志</span>
+              <span class="tech-summary-note">raw / parsed / normalized</span>
+            </summary>
+
+            <div class="tech-content">
+              <section class="tech-grid">
+                <article class="debug-card compact-card">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">Raw Output</p>
+                    <h2 class="section-title">模型原始输出</h2>
+                  </div>
+                  <pre id="rawOutput" class="debug-empty">等待调用模型…</pre>
+                </article>
+
+                <article class="debug-card compact-card">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">Parsed Card</p>
+                    <h2 class="section-title">结构化解析结果</h2>
+                  </div>
+                  <pre id="parsedOutput" class="debug-empty">等待解析结果…</pre>
+                </article>
+
+                <article class="debug-card compact-card tech-span-2">
+                  <div class="panel-head compact">
+                    <p class="section-kicker">Normalized Card</p>
+                    <h2 class="section-title">归一化结果</h2>
+                  </div>
+                  <pre id="normalizedOutput" class="debug-empty">等待归一化结果…</pre>
+                </article>
+              </section>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <script src="./site.js?v=20260422f"></script>
+    <script src="./llm-card-demo.js?v=20260422f"></script>
+  </body>
+</html>
